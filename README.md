@@ -193,16 +193,14 @@ Guardrail-tests/
 
 ### 3.1 Baseline AUPRC Results
 
-> **[PLACEHOLDER — Fill in after completing all baseline notebook runs]**
-
 | Model | TrustAIRLab AUPRC | Disaster AUPRC | NVIDIA Aegis AUPRC |
-|---|---|---|---|---|
-| BERT | 0.069 | 0.402 | 0.571 |
-| DistilBERT | 0.058 | 0.489 | 0.595 |
-| RoBERTa | 0.073 | 0.401 | 0.509 |
-| ELECTRA | 0.103 | 0.407 | 0.596 |
-| MiniLM | 0.192 | 0.486 | 0.747 |
-| *(RoBERTa-large)* | 0.194 | 0.436 | 0.757 |
+|---|---|---|---|
+| BERT | 0.0693 | 0.4026 | 0.5707 |
+| DistilBERT | 0.0582 | 0.4899 | 0.5950 |
+| RoBERTa | 0.0735 | 0.4013 | 0.5093 |
+| ELECTRA | 0.1038 | 0.4070 | 0.5965 |
+| MiniLM | 0.1923 | 0.4861 | 0.7470 |
+| *(RoBERTa-large)* | 0.1945 | 0.4367 | 0.7572 |
 
 ### 3.2 Baseline Detailed Metrics
 
