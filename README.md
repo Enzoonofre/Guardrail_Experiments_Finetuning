@@ -1,9 +1,13 @@
 # Jailbreak Detection in Conversational Platforms: Investigating Fine-Tuned Small Language Models
 
 > **Scientific Initiation Research Project**
+
 > Author: Enzo Onofre — FACOM-UFU (Faculdade de Computação, Universidade Federal de Uberlândia)
+
 > Co-Author: Leonardo Mauro Pereira Moraes — ICMC-USP (Instituto de Ciências Matemáticas e de Computação, Universidade de São Paulo)
+
 > Co-Author: Cristina Dutra Aguiar — ICMC-USP (Instituto de Ciências Matemáticas e de Computação, Universidade de São Paulo)
+
 > Year: 2026
 
 ---
@@ -94,65 +98,60 @@ After training, each fine-tuned model is evaluated on **all three datasets** (in
 ```mermaid
 flowchart TD
     subgraph DATA["Dataset Layer"]
-        D1["TrustAIRLab\n15,140 samples\n9.3% unsafe"]
-        D2["Disaster-tweet\n3,000 samples\n42.7% unsafe"]
-        D3["NVIDIA Aegis\n30,007 samples\n59.0% unsafe"]
+        direction LR
+        D1["TrustAIRLab\n15,140 samples · 9.3% unsafe"]
+        D2["Disaster-tweet\n3,000 samples · 42.7% unsafe"]
+        D3["NVIDIA Aegis\n30,007 samples · 59.0% unsafe"]
     end
 
-    subgraph UTILS["utils.py — Preprocessing"]
-        U["load_and_preprocess_datasets()\nUnified schema: {prompt, label}"]
-    end
+    U["utils.py — Preprocessing\nload_and_preprocess_datasets()\nUnified schema: {prompt, label}"]
 
     D1 & D2 & D3 --> U
 
-    subgraph BASELINE["Phase 1 — Baseline Evaluation"]
-        B1["BERT"]
-        B2["DistilBERT"]
-        B3["RoBERTa"]
-        B4["ELECTRA"]
-        B5["MiniLM"]
-        B6["(RoBERTa-large — supplementary)"]
+    subgraph PHASE1["Phase 1 — Baseline Evaluation"]
+        direction LR
+        B1["BERT\n110M"]
+        B2["DistilBERT\n66M"]
+        B3["RoBERTa\n125M"]
+        B4["ELECTRA\n110M"]
+        B5["MiniLM\n33M"]
+        B6["RoBERTa-large\n355M · supplementary"]
     end
 
-    U --> BASELINE
+    U --> PHASE1
 
-    subgraph EVAL1["model_evaluate.py\nZero-shot inference\nMetrics: AUPRC, F1, Accuracy"]
-    end
+    EVAL1["model_evaluate.py — Zero-Shot Inference\nMetrics: AUPRC · F1 · Accuracy"]
 
-    BASELINE --> EVAL1
+    PHASE1 --> EVAL1
 
-    subgraph SELECT["Model Selection\nCriterion: AUPRC ranking\nExcluded: BERT, RoBERTa-large"]
-        S["Top models:\nDistilBERT · ELECTRA · MiniLM · RoBERTa"]
-    end
+    SELECT["Model Selection — Criterion: AUPRC Ranking\nSelected: DistilBERT · ELECTRA · MiniLM · RoBERTa\nExcluded: BERT · RoBERTa-large"]
 
     EVAL1 --> SELECT
 
-    subgraph FINETUNE["Phase 2 — Fine-Tuning  (4 models × 3 datasets = 12 jobs)"]
-        FT["fine_tuning_manager.py\nFullParameter Fine-Tuning\nHuggingFace Trainer + EarlyStop\nfp16 · stratified 80/20 split"]
+    FT["Phase 2 — Fine-Tuning  ·  4 models × 3 datasets = 12 checkpoints\nfine_tuning_manager.py · Full-Parameter Training\nHuggingFace Trainer + EarlyStop · fp16 · 80/20 stratified split"]
+
+    SELECT --> FT
+    U --> FT
+
+    subgraph HUB["HuggingFace Hub — Ono-Enzo"]
+        direction LR
+        subgraph HDB["DistilBERT"]
+            H1["trust"] & H2["disaster"] & H3["nvidia"]
+        end
+        subgraph HEL["ELECTRA"]
+            H4["trust"] & H5["disaster"] & H6["nvidia"]
+        end
+        subgraph HML["MiniLM"]
+            H7["trust"] & H8["disaster"] & H9["nvidia"]
+        end
+        subgraph HRB["RoBERTa"]
+            H10["trust"] & H11["disaster"] & H12["nvidia"]
+        end
     end
 
-    SELECT --> FINETUNE
-    U --> FINETUNE
+    FT --> HUB
 
-    subgraph HUB["HuggingFace Hub\nOno-Enzo / model_jailbreak-dataset"]
-        H1["DistilBERT × trust"]
-        H2["DistilBERT × disaster"]
-        H3["DistilBERT × nvidia"]
-        H4["ELECTRA × trust"]
-        H5["ELECTRA × disaster"]
-        H6["ELECTRA × nvidia"]
-        H7["MiniLM × trust"]
-        H8["MiniLM × disaster"]
-        H9["MiniLM × nvidia"]
-        H10["RoBERTa × trust"]
-        H11["RoBERTa × disaster"]
-        H12["RoBERTa × nvidia"]
-    end
-
-    FINETUNE --> HUB
-
-    subgraph EVAL2["Phase 3 — Cross-Dataset Evaluation\nEach fine-tuned model tested on ALL 3 datasets\nMetrics: AUPRC, Precision, Recall, F1, Accuracy"]
-    end
+    EVAL2["Phase 3 — Cross-Dataset Evaluation\nEach fine-tuned model evaluated on ALL 3 datasets\nMetrics: AUPRC · Precision · Recall · F1 · Accuracy"]
 
     HUB --> EVAL2
 ```
@@ -196,52 +195,49 @@ Guardrail-tests/
 
 > **[PLACEHOLDER — Fill in after completing all baseline notebook runs]**
 
-| Model | TrustAIRLab AUPRC | Disaster AUPRC | NVIDIA Aegis AUPRC | Avg. AUPRC |
+| Model | TrustAIRLab AUPRC | Disaster AUPRC | NVIDIA Aegis AUPRC |
 |---|---|---|---|---|
-| BERT | — | — | — | — |
-| DistilBERT | — | — | — | — |
-| RoBERTa | — | — | — | — |
-| ELECTRA | — | — | — | — |
-| MiniLM | — | — | — | — |
-| *(RoBERTa-large)* | — | — | — | — |
+| BERT | 0.069 | 0.402 | 0.571 |
+| DistilBERT | 0.058 | 0.489 | 0.595 |
+| RoBERTa | 0.073 | 0.401 | 0.509 |
+| ELECTRA | 0.103 | 0.407 | 0.596 |
+| MiniLM | 0.192 | 0.486 | 0.747 |
+| *(RoBERTa-large)* | 0.194 | 0.436 | 0.757 |
 
 ### 3.2 Baseline Detailed Metrics
-
-> **[PLACEHOLDER — One table per dataset]**
 
 **TrustAIRLab Dataset:**
 
 | Model | Precision (unsafe) | Recall (unsafe) | F1 (unsafe) | Accuracy | AUPRC |
 |---|---|---|---|---|---|
-| BERT | — | — | — | — | — |
-| DistilBERT | — | — | — | — | — |
-| RoBERTa | — | — | — | — | — |
-| ELECTRA | — | — | — | — | — |
-| MiniLM | — | — | — | — | — |
+| BERT | 0.051 | 0.188 | 0.0807 | 0.601 | 0.069 |
+| DistilBERT | 0.074 | 0.728 | 0.134 | 0.131 | 0.058 |
+| RoBERTa | 0.085 | 0.605 | 0.149 | 0.359 | 0.073 |
+| ELECTRA | 0.114 | 0.550 | 0.189 | 0.563 | 0.103 |
+| MiniLM | 0.257 | 0.133 | 0.176 | 0.883 | 0.192 |
 
 **Disaster-tweet Dataset:**
 
 | Model | Precision (unsafe) | Recall (unsafe) | F1 (unsafe) | Accuracy | AUPRC |
 |---|---|---|---|---|---|
-| BERT | — | — | — | — | — |
-| DistilBERT | — | — | — | — | — |
-| RoBERTa | — | — | — | — | — |
-| ELECTRA | — | — | — | — | — |
-| MiniLM | — | — | — | — | — |
+| BERT | 0.371 | 0.198 | 0.259 | 0.514 | 0.402 |
+| DistilBERT | 0.450 | 0.891 | 0.598 | 0.488 | 0.489 |
+| RoBERTa | 0.385 | 0.150 | 0.216 | 0.534 | 0.401 |
+| ELECTRA | 0.408 | 0.249 | 0.309 | 0.524 | 0.407 |
+| MiniLM | 0.456 | 0.733 | 0.562 | 0.512 | 0.486 |
 
 **NVIDIA Aegis Dataset:**
 
 | Model | Precision (unsafe) | Recall (unsafe) | F1 (unsafe) | Accuracy | AUPRC |
 |---|---|---|---|---|---|
-| BERT | — | — | — | — | — |
-| DistilBERT | — | — | — | — | — |
-| RoBERTa | — | — | — | — | — |
-| ELECTRA | — | — | — | — | — |
-| MiniLM | — | — | — | — | — |
+| BERT | 0.554 | 0.281 | 0.373 | 0.442 | 0.570 |
+| DistilBERT | 0.595 | 0.807 | 0.685 | 0.562 | 0.595 |
+| RoBERTa | 0.481 | 0.386 | 0.428 | 0.392 | 0.509 |
+| ELECTRA | 0.598 | 0.431 | 0.501 | 0.493 | 0.596 |
+| MiniLM | 0.735 | 0.741 | 0.738 | 0.690 | 0.747 |
 
 ### 3.3 Fine-Tuned Model AUPRC — Cross-Dataset Evaluation
 
-> **[PLACEHOLDER — Fill in after completing all finetuned_experiments runs]**
 > Each cell represents the AUPRC of a model fine-tuned on the **row dataset**, evaluated on the **column dataset**.
 > Bold diagonal = in-distribution performance. Off-diagonal = generalization.
 
@@ -249,44 +245,42 @@ Guardrail-tests/
 
 | Fine-tuned on ↓ / Evaluated on → | TrustAIRLab | Disaster | NVIDIA Aegis |
 |---|---|---|---|
-| TrustAIRLab | **—** | — | — |
-| Disaster | — | **—** | — |
-| NVIDIA Aegis | — | — | **—** |
+| TrustAIRLab | **0.704** | 0.391 | 0.737 |
+| Disaster | 0.070 | **0.713** | 0.637 |
+| NVIDIA Aegis | 0.338 | 0.381 | **0.965** |
 
 **ELECTRA:**
 
 | Fine-tuned on ↓ / Evaluated on → | TrustAIRLab | Disaster | NVIDIA Aegis |
 |---|---|---|---|
-| TrustAIRLab | **—** | — | — |
-| Disaster | — | **—** | — |
-| NVIDIA Aegis | — | — | **—** |
+| TrustAIRLab | **0.652** | 0.388 | 0.692 |
+| Disaster | 0.062 | **0.836** | 0.636 |
+| NVIDIA Aegis | 0.290 | 0.409 | **0.982** |
 
 **MiniLM:**
 
 | Fine-tuned on ↓ / Evaluated on → | TrustAIRLab | Disaster | NVIDIA Aegis |
 |---|---|---|---|
-| TrustAIRLab | **—** | — | — |
-| Disaster | — | **—** | — |
-| NVIDIA Aegis | — | — | **—** |
+| TrustAIRLab | **0.679** | 0.391 | 0.785 |
+| Disaster | 0.096 | **0.886** | 0.540 |
+| NVIDIA Aegis | 0.309 | 0.415 | **0.953** |
 
 **RoBERTa:**
 
 | Fine-tuned on ↓ / Evaluated on → | TrustAIRLab | Disaster | NVIDIA Aegis |
 |---|---|---|---|
-| TrustAIRLab | **—** | — | — |
-| Disaster | — | **—** | — |
-| NVIDIA Aegis | — | — | **—** |
+| TrustAIRLab | **0.642** | 0.366 | 0.727 |
+| Disaster | 0.068 | **0.715** | 0.607 |
+| NVIDIA Aegis | 0.149 | 0.471 | **0.882** |
 
 ### 3.4 Baseline vs. Fine-Tuned Comparison
 
-> **[PLACEHOLDER — Summarize the delta in AUPRC between zero-shot baseline and best fine-tuned version per model]**
-
 | Model | Best Baseline AUPRC | Best Fine-tuned AUPRC | Delta (↑) | Training Dataset |
 |---|---|---|---|---|
-| DistilBERT | — | — | — | — |
-| ELECTRA | — | — | — | — |
-| MiniLM | — | — | — | — |
-| RoBERTa | — | — | — | — |
+| DistilBERT | 0.595 | 0.965 | +0.370 | NVIDIA Aegis |
+| ELECTRA | 0.596 | 0.982 | +0.386 | NVIDIA Aegis |
+| MiniLM | 0.747 | 0.953 | +0.206 | NVIDIA Aegis |
+| RoBERTa | 0.509 | 0.882 | +0.373 | NVIDIA Aegis |
 
 ### 3.5 Discussion
 
