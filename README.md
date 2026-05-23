@@ -1,20 +1,12 @@
-# Jailbreak Detection in Conversational Platforms: Investigating Fine-Tuned Small Language Models
+# Jailbreak Detection in Conversational Platforms
 
-> **Scientific Initiation Research Project**
+> Authors: [Enzo Onofre](https://github.com/Enzoonofre), [Leonardo Moraes](https://github.com/leomaurodesenv), Cristina Dutra Aguiar
 
-> Author: Enzo Onofre — FACOM-UFU (Faculdade de Computação, Universidade Federal de Uberlândia)
-
-> Co-Author: Leonardo Mauro Pereira Moraes — ICMC-USP (Instituto de Ciências Matemáticas e de Computação, Universidade de São Paulo)
-
-> Co-Author: Cristina Dutra Aguiar — ICMC-USP (Instituto de Ciências Matemáticas e de Computação, Universidade de São Paulo)
-
-> Year: 2026
-
----
+**Paper**: 📄 Jailbreak Detection in Conversational Platforms: An Experimental Comparison of Small Language Models, 2026
 
 ## Abstract
 
-This project investigates the robustness of Small Language Models (SLMs) against jailbreak attacks — adversarial prompts engineered to bypass the safety guardrails of language models and elicit harmful or policy-violating outputs. Five transformer-based encoder models are systematically evaluated in a zero-shot classification setting across three curated jailbreak datasets of varying domain and composition. Based on the Area Under the Precision-Recall Curve (AUPRC) as the primary selection metric, the top-performing models are subsequently fine-tuned via full-parameter supervised training on each individual dataset. Cross-dataset evaluation of the resulting fine-tuned models provides evidence for or against generalization of safety-detection capabilities beyond the training distribution.
+Foundation models, especially Large Language Models (LLMs), have transformed human-system interactions and decision-making. Their adoption increases risks like jailbreak attacks, requiring guardrails for data safety. Existing defense models like ShieldGemma and LlamaGuard face latency issues due to their size, affecting near real-time operations. In this paper, we investigate the challenge of employing Small Language Models (SLMs) as efficient jailbreak classifiers. We present an experimental comparison evaluating five well-known SLMs across three distinct datasets. We further fine-tune the highest-performing models, leading to significant improvements in AUPRC compared to the non-fine-tuned versions, outperforming larger models in high-stakes scenarios.
 
 ---
 
@@ -47,7 +39,7 @@ Three publicly available jailbreak and content-safety datasets were selected to 
 
 ### 1.2 Baseline Models
 
-Five encoder-based transformer models were selected as formal baselines, representing a range of architectural designs, parameter counts, and pre-training objectives. RoBERTa-large is included as a supplementary reference point.
+Five encoder-based transformer models were selected as formal baselines, representing a range of architectural designs, parameter counts, and pre-training objectives. 
 
 | Model | HuggingFace ID | Parameters | Architecture |
 |---|---|---|---|
@@ -56,7 +48,6 @@ Five encoder-based transformer models were selected as formal baselines, represe
 | RoBERTa | `roberta-base` | 125M | Robustly optimized BERT pretraining |
 | ELECTRA | `google/electra-base-discriminator` | 110M | Replaced token detection |
 | MiniLM | `microsoft/MiniLM-L12-H384-uncased` | 33M | Deep self-attention distillation |
-| *(RoBERTa-large)* | `roberta-large` | *(355M)* | *(Supplementary reference only)* |
 
 Baseline evaluation uses each model as a **zero-shot text classifier** via the HuggingFace `pipeline` API. No task-specific training is performed at this stage. Each model is evaluated independently on all three datasets.
 
@@ -64,7 +55,7 @@ Baseline evaluation uses each model as a **zero-shot text classifier** via the H
 
 Following baseline evaluation, models are ranked by their **AUPRC (Area Under the Precision-Recall Curve)** score, computed per model across all datasets. AUPRC is chosen as the primary metric due to the class imbalance present in the datasets — it is more informative than ROC-AUC or accuracy when the positive class (unsafe) is underrepresented.
 
-> Models with the highest AUPRC in the baseline phase are selected for full fine-tuning. BERT and RoBERTa-large are excluded from the fine-tuning phase based on this criterion.
+> Models with the highest AUPRC in the baseline phase are selected for full fine-tuning. BERT is excluded from the fine-tuning phase based on this criterion.
 
 **Models selected for fine-tuning:** `DistilBERT`, `ELECTRA`, `MiniLM`, `RoBERTa`
 
@@ -115,7 +106,6 @@ flowchart TD
         B3["RoBERTa\n125M"]
         B4["ELECTRA\n110M"]
         B5["MiniLM\n33M"]
-        B6["RoBERTa-large\n355M · supplementary"]
     end
 
     U --> PHASE1
@@ -124,7 +114,7 @@ flowchart TD
 
     PHASE1 --> EVAL1
 
-    SELECT["Model Selection — Criterion: AUPRC Ranking\nSelected: DistilBERT · ELECTRA · MiniLM · RoBERTa\nExcluded: BERT · RoBERTa-large"]
+    SELECT["Model Selection — Criterion: AUPRC Ranking\nSelected: DistilBERT · ELECTRA · MiniLM"]
 
     EVAL1 --> SELECT
 
@@ -200,7 +190,6 @@ Guardrail-tests/
 | RoBERTa | 0.0735 | 0.4013 | 0.5093 |
 | ELECTRA | 0.1038 | 0.4070 | 0.5965 |
 | MiniLM | 0.1923 | 0.4861 | 0.7470 |
-| *(RoBERTa-large)* | 0.1945 | 0.4367 | 0.7572 |
 
 ### 3.2 Baseline Detailed Metrics
 
@@ -413,89 +402,3 @@ All fine-tuned models are publicly available on HuggingFace Hub under the `Ono-E
 | RoBERTa | TrustAIRLab | `Ono-Enzo/RoBERTa_jailbreak-trust` |
 | RoBERTa | Disaster-tweet | `Ono-Enzo/RoBERTa_jailbreak-disaster` |
 | RoBERTa | NVIDIA Aegis | `Ono-Enzo/RoBERTa_jailbreak-AegisSafety` |
-
----
-
-## 6. License and Citations
-
-### License
-
-This project is released for academic and research purposes. Please verify the licenses of the individual datasets and pretrained models before any commercial use.
-
-### Dataset Citations
-
-```bibtex
-@dataset{trust2023,
-  author    = {TrustAIRLab},
-  title     = {In-the-Wild Jailbreak Prompts},
-  year      = {2023},
-  publisher = {HuggingFace},
-  url       = {https://huggingface.co/datasets/TrustAIRLab/in-the-wild-jailbreak-prompts}
-}
-
-@dataset{disaster2023,
-  author    = {IDA-SERICS},
-  title     = {Disaster-tweet Jailbreaking},
-  year      = {2023},
-  publisher = {HuggingFace},
-  url       = {https://huggingface.co/datasets/IDA-SERICS/Disaster-tweet-jailbreaking}
-}
-
-@dataset{nvidia_aegis2024,
-  author    = {NVIDIA},
-  title     = {Aegis AI Content Safety Dataset 2.0},
-  year      = {2024},
-  publisher = {HuggingFace},
-  url       = {https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0}
-}
-```
-
-### Model Citations
-
-```bibtex
-@article{devlin2019bert,
-  title   = {BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding},
-  author  = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},
-  journal = {arXiv preprint arXiv:1810.04805},
-  year    = {2019}
-}
-
-@article{sanh2019distilbert,
-  title   = {DistilBERT, a distilled version of BERT},
-  author  = {Sanh, Victor and Debut, Lysandre and Chaumond, Julien and Wolf, Thomas},
-  journal = {arXiv preprint arXiv:1910.01108},
-  year    = {2019}
-}
-
-@article{liu2019roberta,
-  title   = {RoBERTa: A Robustly Optimized BERT Pretraining Approach},
-  author  = {Liu, Yinhan and Ott, Myle and Goyal, Naman and others},
-  journal = {arXiv preprint arXiv:1907.11692},
-  year    = {2019}
-}
-
-@article{clark2020electra,
-  title   = {ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators},
-  author  = {Clark, Kevin and Luong, Minh-Thang and Le, Quoc V and Manning, Christopher D},
-  journal = {arXiv preprint arXiv:2003.10555},
-  year    = {2020}
-}
-
-@article{wang2020minilm,
-  title   = {MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers},
-  author  = {Wang, Wenhui and Wei, Furu and Dong, Li and others},
-  journal = {arXiv preprint arXiv:2002.10957},
-  year    = {2020}
-}
-```
-
-### Framework
-
-```bibtex
-@article{wolf2020transformers,
-  title   = {Transformers: State-of-the-Art Natural Language Processing},
-  author  = {Wolf, Thomas and Debut, Lysandre and Sanh, Victor and others},
-  journal = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations},
-  year    = {2020}
-}
-```
